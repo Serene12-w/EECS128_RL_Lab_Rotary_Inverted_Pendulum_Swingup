@@ -1,0 +1,13 @@
+dampingArm,agent,successes,trials,meanSustainedEntry_s
+0.15,baseline,15,15,0.993333333333333
+0.15,dampingArm_pm10pct,14,15,1.61866666666667
+0.175,baseline,15,15,0.968
+0.175,dampingArm_pm10pct,14,15,1.52
+0.2,baseline,15,15,1.14066666666667
+0.2,dampingArm_pm10pct,15,15,1.416
+0.3,baseline,15,15,1.45933333333333
+0.3,dampingArm_pm10pct,15,15,1.368
+0.325,baseline,15,15,1.45533333333333
+0.325,dampingArm_pm10pct,15,15,1.39
+0.35,baseline,15,15,1.41333333333333
+0.35,dampingArm_pm10pct,15,15,1.36333333333333

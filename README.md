@@ -27,16 +27,7 @@ The randomized policy did not outperform the baseline under these test condition
 
 ### Initial Outside-Range Pilot (Five Starts)
 
-We also tested 0.20 and 0.30 N m s/rad (nominal 0.25 ±20%), both outside the randomized policy's training interval. We reused the same five paired initial states, deterministic agents, 5-second simulation, and success definition. `sustainedEntry_s` is the time after which the pendulum stays within upright ±15° through the end.
-
-| Arm damping (N m s/rad) | Baseline success | Randomized success | Baseline mean sustained entry | Randomized mean sustained entry |
-| --- | ---: | ---: | ---: | ---: |
-| 0.20 | 5/5 | 5/5 | 1.03 s | 1.16 s |
-| 0.30 | 5/5 | 5/5 | 1.43 s | 1.35 s |
-
-Both policies succeeded in all ten outside-range cases, so these tests do not show a robustness advantage for either one. The timing difference changes direction across the two damping values, and five starts per value are too few for a broad reliability claim. No hardware test was performed.
-
-[Outside-range evaluation table](results/lab6b_dampingArm_pm10pct/evaluation_out_of_range/evaluation_results.csv) · [MATLAB table](results/lab6b_dampingArm_pm10pct/evaluation_out_of_range/evaluation_results.mat) · [Success-rate PNG](results/lab6b_dampingArm_pm10pct/evaluation_out_of_range/success_rates.png) · [Editable FIG](results/lab6b_dampingArm_pm10pct/evaluation_out_of_range/success_rates.fig). The same folder includes all 20 pendulum-angle traces.
+An initial pilot at 0.20 and 0.30 N m s/rad (nominal 0.25 ±20%) found 10/10 successes for each agent. Its [table and 20 angle traces](results/lab6b_dampingArm_pm10pct/evaluation_out_of_range/evaluation_results.csv) remain archived; the expanded comparisons below use more initial states.
 
 ### Aligned and Expanded Swing-up Comparison
 
@@ -54,6 +45,26 @@ The entry-time means include all runs, including the randomized policy's 2.61-se
 ![Success rate and sustained-entry time across three initial-state seeds](results/lab6b_dampingArm_pm10pct/evaluation_extended/extended_summary.png)
 
 [Combined 90-row results](results/lab6b_dampingArm_pm10pct/evaluation_extended/combined_results.csv) · [Six-row summary](results/lab6b_dampingArm_pm10pct/evaluation_extended/summary_by_damping.csv) · [Editable MATLAB figure](results/lab6b_dampingArm_pm10pct/evaluation_extended/extended_summary.fig). The `evaluation_extended/seed0`, `seed1`, and `seed2` folders contain each 15-case run's table, 30 angle traces, and success-rate FIG/PNG.
+
+### Wider Outside-Range Damping Stress Test
+
+We preselected four more symmetric values, 0.175 and 0.325 (±30%) plus 0.15 and 0.35 (±40%), before running the tests. Combined with the earlier ±20% results, this gives **six values outside the 0.225–0.275 training interval**. Each value was tested on the same 15 paired initial states (seeds 0–2), with the same agents and success rule. The ±30% and ±40% points are simulation stress tests, not a measured hardware parameter range.
+
+| Arm damping (N m s/rad) | Baseline success | Randomized success | Baseline mean sustained entry | Randomized mean sustained entry |
+| --- | ---: | ---: | ---: | ---: |
+| 0.150 | 15/15 | 14/15 | 0.99 s | 1.62 s |
+| 0.175 | 15/15 | 14/15 | 0.97 s | 1.52 s |
+| 0.200 | 15/15 | 15/15 | 1.14 s | 1.42 s |
+| 0.300 | 15/15 | 15/15 | 1.46 s | 1.37 s |
+| 0.325 | 15/15 | 15/15 | 1.46 s | 1.39 s |
+| 0.350 | 15/15 | 15/15 | 1.41 s | 1.36 s |
+| **All outside-range conditions** | **90/90** | **88/90** | | |
+
+The randomized agent was modestly faster at higher damping, with equal success rates there. At lower damping it was slower on average and had two late entries that failed the 2-second criterion. Thus the complete six-value comparison does **not** support an overall robustness advantage over the baseline. Mean sustained-entry times include late entries; they are descriptive results for these 15 initial states, not estimates of hardware performance.
+
+![Six outside-range damping values: success and sustained-entry time](results/lab6b_dampingArm_pm10pct/evaluation_outside_stress/extended_summary.png)
+
+[Combined 180-row outside-range results](results/lab6b_dampingArm_pm10pct/evaluation_outside_stress/combined_results.csv) · [Summary by damping](results/lab6b_dampingArm_pm10pct/evaluation_outside_stress/summary_by_damping.csv) · [Editable MATLAB figure](results/lab6b_dampingArm_pm10pct/evaluation_outside_stress/extended_summary.fig). The `evaluation_outside_stress/seed0`, `seed1`, and `seed2` folders contain the four new damping values' individual results and all 120 new angle traces. The 0.20 and 0.30 traces are in `evaluation_extended/seed0` through `seed2`.
 
 ![Training reward by episode](results/lab6b_dampingArm_pm10pct/training_curve.png)
 
@@ -92,10 +103,13 @@ for initialStateSeed = 0:2
     seedFolders{initialStateSeed+1} = outputDir;
 end
 summaryOutputDir = fullfile(pwd, 'runs', 'extended_summary_reproduced');
+selectedDampingValues = dampingValues;
 plotExtendedEvaluation
 ```
 
 This creates the combined CSV files and editable `.fig`/`.png` summary in `summaryOutputDir`. Each batch retains its own CSV/MAT results and 30 angle traces in `seedFolders`.
+
+To reproduce the full six-value outside-range stress test from scratch, use the same loop with `dampingValues = [0.15 0.175 0.20 0.30 0.325 0.35]`, set `selectedDampingValues = dampingValues`, and choose a new `summaryOutputDir`.
 
 To retrain instead, run `trainingScript` from the repository folder. This creates `runs/<timestamp>_dampingArm_pm10pct/` with `checkpoints/Agent50.mat` through `Agent500.mat`, `training_stats.mat`, and `training_curve.fig/.png`. The recorded 500-episode run took about 5 hours 20 minutes on the local machine; runtime depends on hardware. Training a new policy may produce different behavior.
 
