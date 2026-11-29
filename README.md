@@ -25,7 +25,7 @@ Both agents were tested with exploration disabled for 5 seconds on the **same fi
 
 The randomized policy did not outperform the baseline under these test conditions. This small test only covers the training damping range; it does not establish performance outside that range or on hardware. Trial 1 shows both agents succeeding, while trial 5 at nominal damping shows the baseline succeeding and the randomized policy reaching sustained upright too late (2.61 seconds).
 
-### Follow-up: Damping Outside the Training Range
+### Initial Outside-Range Pilot (Five Starts)
 
 We also tested 0.20 and 0.30 N m s/rad (nominal 0.25 ±20%), both outside the randomized policy's training interval. We reused the same five paired initial states, deterministic agents, 5-second simulation, and success definition. `sustainedEntry_s` is the time after which the pendulum stays within upright ±15° through the end.
 
@@ -37,6 +37,23 @@ We also tested 0.20 and 0.30 N m s/rad (nominal 0.25 ±20%), both outside the ra
 Both policies succeeded in all ten outside-range cases, so these tests do not show a robustness advantage for either one. The timing difference changes direction across the two damping values, and five starts per value are too few for a broad reliability claim. No hardware test was performed.
 
 [Outside-range evaluation table](results/lab6b_dampingArm_pm10pct/evaluation_out_of_range/evaluation_results.csv) · [MATLAB table](results/lab6b_dampingArm_pm10pct/evaluation_out_of_range/evaluation_results.mat) · [Success-rate PNG](results/lab6b_dampingArm_pm10pct/evaluation_out_of_range/success_rates.png) · [Editable FIG](results/lab6b_dampingArm_pm10pct/evaluation_out_of_range/success_rates.fig). The same folder includes all 20 pendulum-angle traces.
+
+### Aligned and Expanded Swing-up Comparison
+
+To align with the original 15-case format, we tested damping 0.20, 0.25, and 0.30 with five paired initial states per value. We then repeated that complete 15-case evaluation for initial-state seeds 1 and 2. Across the three seeds there are **15 distinct initial states**, each tested at all three damping values: **45 parameter/initial-state conditions per agent** (90 simulations total). Seed 0 reproduces the earlier five starts. The agents, 5-second simulation, and success definition were unchanged.
+
+| Arm damping (N m s/rad) | Baseline success | Randomized success | Baseline mean sustained entry | Randomized mean sustained entry |
+| --- | ---: | ---: | ---: | ---: |
+| 0.20 (outside training range) | 15/15 | 15/15 | 1.14 s | 1.42 s |
+| 0.25 (nominal) | 15/15 | 14/15 | 1.43 s | 1.55 s |
+| 0.30 (outside training range) | 15/15 | 15/15 | 1.46 s | 1.37 s |
+| **All conditions** | **45/45** | **44/45** | | |
+
+The entry-time means include all runs, including the randomized policy's 2.61-second late entry at nominal damping, which failed the 2-second success threshold. At 0.30, the randomized policy entered sustained upright earlier in 14 of 15 paired cases (0.09 s faster on average); at 0.20 it was 0.28 s slower on average. These simulations do not show an overall swing-up or outside-range robustness advantage over the Lab 6a baseline. They test one trained policy of each type and 15 initial states, so broader behavior and hardware performance remain uncertain.
+
+![Success rate and sustained-entry time across three initial-state seeds](results/lab6b_dampingArm_pm10pct/evaluation_extended/extended_summary.png)
+
+[Combined 90-row results](results/lab6b_dampingArm_pm10pct/evaluation_extended/combined_results.csv) · [Six-row summary](results/lab6b_dampingArm_pm10pct/evaluation_extended/summary_by_damping.csv) · [Editable MATLAB figure](results/lab6b_dampingArm_pm10pct/evaluation_extended/extended_summary.fig). The `evaluation_extended/seed0`, `seed1`, and `seed2` folders contain each 15-case run's table, 30 angle traces, and success-rate FIG/PNG.
 
 ![Training reward by episode](results/lab6b_dampingArm_pm10pct/training_curve.png)
 
@@ -54,7 +71,7 @@ The `results/lab6b_dampingArm_pm10pct/evaluation/` folder also contains one pend
 
 ### Reproduce
 
-Use MATLAB with Reinforcement Learning Toolbox, Simulink, Simscape, and Simscape Multibody. From the repository folder, run `evaluateAgents` to recompute all 30 simulations from the **included** baseline and trained agents. New CSV, MAT, and FIG/PNG files go to `runs/<timestamp>_evaluation/`; the published evidence is not overwritten. The script fixes the initial-state seed to 0 and uses the parameters and success rule stated above.
+Use MATLAB with Reinforcement Learning Toolbox, Simulink, Simscape, and Simscape Multibody. From the repository folder, run `evaluateAgents` to recompute all 30 simulations from the **included** baseline and trained agents. New CSV, MAT, and FIG/PNG files go to `runs/<timestamp>_evaluation/`; the published evidence is not overwritten. The default initial-state seed is 0, and the default damping values are 0.225, 0.25, and 0.275.
 
 To reproduce the 20 outside-range simulations, set the damping values before running the same script:
 
@@ -64,6 +81,21 @@ evaluateAgents
 ```
 
 To restore the original three-value evaluation in that MATLAB session, run `clear dampingValues` before `evaluateAgents`.
+
+To reproduce the aligned and expanded comparison, run three 15-case batches, then plot their combined results:
+
+```matlab
+dampingValues = [0.20 0.25 0.30];
+seedFolders = cell(1,3);
+for initialStateSeed = 0:2
+    evaluateAgents
+    seedFolders{initialStateSeed+1} = outputDir;
+end
+summaryOutputDir = fullfile(pwd, 'runs', 'extended_summary_reproduced');
+plotExtendedEvaluation
+```
+
+This creates the combined CSV files and editable `.fig`/`.png` summary in `summaryOutputDir`. Each batch retains its own CSV/MAT results and 30 angle traces in `seedFolders`.
 
 To retrain instead, run `trainingScript` from the repository folder. This creates `runs/<timestamp>_dampingArm_pm10pct/` with `checkpoints/Agent50.mat` through `Agent500.mat`, `training_stats.mat`, and `training_curve.fig/.png`. The recorded 500-episode run took about 5 hours 20 minutes on the local machine; runtime depends on hardware. Training a new policy may produce different behavior.
 

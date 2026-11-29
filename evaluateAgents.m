@@ -1,6 +1,6 @@
 %% Evaluate the Lab 6a baseline and the damping-randomized SAC agent.
 % Published Lab 6b agents are in results/; new evaluation output stays local.
-% Optionally set dampingValues in the Command Window before running.
+% Optionally set dampingValues and initialStateSeed before running.
 repoDir = fileparts(mfilename('fullpath'));
 resultsDir = fullfile(repoDir, 'results', 'lab6b_dampingArm_pm10pct');
 baselineFile = fullfile(resultsDir, 'agents', 'baseline_experiment_1.mat');
@@ -8,6 +8,9 @@ trainedFile = fullfile(resultsDir, 'agents', 'Agent500.mat');
 outputDir = fullfile(repoDir, 'runs', ...
     [char(datetime('now', 'Format', 'yyyyMMdd_HHmmss')) '_evaluation']);
 numStarts = 5;
+if ~exist('initialStateSeed', 'var')
+    initialStateSeed = 0;
+end
 
 assert(isfile(baselineFile) && isfile(trainedFile), 'An agent file is missing.');
 if ~isfolder(outputDir), mkdir(outputDir); end
@@ -39,7 +42,7 @@ agents = {baselineData.agent, trainedData.saved_agent};
 names = {'baseline', 'dampingArm_pm10pct'};
 for k = 1:2, agents{k}.UseExplorationPolicy = false; end
 
-rng(0, 'twister');
+rng(initialStateSeed, 'twister');
 thetaStarts = (2*rand(1,numStarts)-1)*pi/4;
 phiStarts = pi + (2*rand(1,numStarts)-1)*pi/4;
 if ~exist('dampingValues', 'var')
@@ -80,7 +83,7 @@ results = cell2table(rows, 'VariableNames', ...
      'sustainedEntry_s','simulationEnd_s','finalAngle_deg'});
 writetable(results, fullfile(outputDir, 'evaluation_results.csv'));
 save(fullfile(outputDir, 'evaluation_results.mat'), 'results', 'tol', ...
-    'thetaStarts', 'phiStarts', 'dampingValues');
+    'thetaStarts', 'phiStarts', 'dampingValues', 'initialStateSeed');
 
 rates = zeros(numel(dampingValues),2);
 for i = 1:numel(dampingValues)
