@@ -30,6 +30,8 @@ Edit the three paths at the top of `evaluateAgents.m`, then run `evaluateAgents`
 
 To make a side-by-side 2D replay from those angle traces, run `python renderEvaluationVideo.py <evaluation-folder> --damping 0.25 --trial 1` (requires NumPy and OpenCV). This replay shows the measured pendulum angle; it is separate from the Multibody Explorer animation described below.
 
+For actual 3D Multibody Explorer footage, open MATLAB and the model, then press `Shift+7` and `Space` in Multibody Explorer for an isometric view that fits the pendulum. Edit the paths in `record3DComparison.m`. In the MATLAB Command Window, set `videoTrial` to 1 or 5 and `videoAgent` to `'baseline'` or `'dampingArm_pm10pct'`, then run `record3DComparison`. Run one case at a time and wait until its MP4 is playable before starting the next. Use `python combine3DVideos.py <baseline.mp4> <trained.mp4> <comparison.mp4>` to place the two 3D recordings side by side (requires NumPy and OpenCV).
+
 ### Visualization
 Set `showSimulationDuringTraining = true` to watch the pendulum during training.  
 ⚠️ This **slows down training significantly**—disable for faster runs.
