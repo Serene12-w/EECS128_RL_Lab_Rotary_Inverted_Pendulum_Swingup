@@ -1,11 +1,11 @@
 %% Evaluate the Lab 6a baseline and the damping-randomized SAC agent.
-% Edit these three paths when evaluating a different training run.
+% Published Lab 6b agents are in results/; new evaluation output stays local.
 repoDir = fileparts(mfilename('fullpath'));
-runDir = fullfile(repoDir, 'runs', '20261126_202331_dampingArm_pm10pct');
-baselineFile = fullfile(repoDir, '..', '..', 'lab6a', ...
-    'EECS128_RL_Lab_Rotary_Inverted_Pendulum_Swingup-main', 'Outout', 'experiment_1.mat');
-trainedFile = fullfile(runDir, 'checkpoints', 'Agent500.mat');
-outputDir = fullfile(runDir, 'evaluation');
+resultsDir = fullfile(repoDir, 'results', 'lab6b_dampingArm_pm10pct');
+baselineFile = fullfile(resultsDir, 'agents', 'baseline_experiment_1.mat');
+trainedFile = fullfile(resultsDir, 'agents', 'Agent500.mat');
+outputDir = fullfile(repoDir, 'runs', ...
+    [char(datetime('now', 'Format', 'yyyyMMdd_HHmmss')) '_evaluation']);
 numStarts = 5;
 
 assert(isfile(baselineFile) && isfile(trainedFile), 'An agent file is missing.');

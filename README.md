@@ -2,7 +2,52 @@
 
 Train a Soft Actor-Critic (SAC) agent to swing up and balance the Quanser rotary inverted pendulum.
 
-## Quick Start (MATLAB Online)
+## Lab 6b: Arm Damping Domain Randomization
+
+### PL1: Objective and Prediction
+
+The question is whether training with uncertain arm damping makes swing-up and upright holding more reliable when the simulated damping changes. The Lab 6a SAC policy is the baseline. The prediction was that the randomized policy would be more robust away from the nominal arm damping of 0.25 N m s/rad. We compare both policies on paired initial states and the same model at three damping values.
+
+### PL2: Individual Design and Implementation
+
+In `trainingScript.m`, `localResetFcn` now samples `dampingArm` independently each episode from 0.225 to 0.275 N m s/rad (nominal 0.25 ±10%). The Simscape joint damping is set to a runtime parameter so the sampled value takes effect without changing the model file. The SAC architecture, reward weights, and 6 V / π/2 safety limits remain at their starter settings. Training runs for 500 episodes, saves an agent checkpoint every 50 episodes, and writes a timestamped run directory containing training statistics and an editable `.fig` plus `.png` reward curve. `evaluateAgents.m` and `record3DComparison.m` provide paired evaluation and native Multibody Explorer recordings. The submitted policy is `Agent500.mat`; the intermediate checkpoints remain local.
+
+### PL3: Simulation Results
+
+Both agents were tested with exploration disabled for 5 seconds on the **same five initial states** at each arm damping value. Success means entering upright ±15° by 2 seconds and staying within that range until the end. These are 15 parameter/initial-state combinations per agent, not 15 distinct initial states.
+
+| Arm damping (N m s/rad) | Lab 6a baseline | Randomized policy |
+| --- | ---: | ---: |
+| 0.225 | 5/5 | 5/5 |
+| 0.250 | 5/5 | 4/5 |
+| 0.275 | 5/5 | 5/5 |
+| **Total** | **15/15** | **14/15** |
+
+The randomized policy did not outperform the baseline under these test conditions. This small test only covers the training damping range; it does not establish performance outside that range or on hardware. Trial 1 shows both agents succeeding, while trial 5 at nominal damping shows the baseline succeeding and the randomized policy reaching sustained upright too late (2.61 seconds).
+
+![Training reward by episode](results/lab6b_dampingArm_pm10pct/training_curve.png)
+
+![Swing-up success rates](results/lab6b_dampingArm_pm10pct/evaluation/success_rates.png)
+
+### View the Saved Evidence
+
+- [Full evaluation table (CSV)](results/lab6b_dampingArm_pm10pct/evaluation/evaluation_results.csv) and [MATLAB table (MAT)](results/lab6b_dampingArm_pm10pct/evaluation/evaluation_results.mat)
+- [Training curve (FIG)](results/lab6b_dampingArm_pm10pct/training_curve.fig), [training statistics (MAT)](results/lab6b_dampingArm_pm10pct/training_stats.mat), and [success-rate chart (FIG)](results/lab6b_dampingArm_pm10pct/evaluation/success_rates.fig)
+- [3D Multibody comparison, trial 1 (both succeed)](results/lab6b_dampingArm_pm10pct/evaluation/multibody_3d_iso/comparison_3d_d0.250_trial1.mp4)
+- [3D Multibody comparison, trial 5 (different outcomes)](results/lab6b_dampingArm_pm10pct/evaluation/multibody_3d_iso/comparison_3d_d0.250_trial5.mp4)
+- [Frame from trial 5 at 2 seconds](results/lab6b_dampingArm_pm10pct/evaluation/multibody_3d_iso/comparison_frame2s.png)
+
+The `results/lab6b_dampingArm_pm10pct/evaluation/` folder also contains one pendulum-angle CSV per simulation, the four original 3D recordings, and two angle-trace replays. The two saved agents are in `results/lab6b_dampingArm_pm10pct/agents/`.
+
+### Reproduce
+
+Use MATLAB with Reinforcement Learning Toolbox, Simulink, Simscape, and Simscape Multibody. From the repository folder, run `evaluateAgents` to recompute all 30 simulations from the **included** baseline and trained agents. New CSV, MAT, and FIG/PNG files go to `runs/<timestamp>_evaluation/`; the published evidence is not overwritten. The script fixes the initial-state seed to 0 and uses the parameters and success rule stated above.
+
+To retrain instead, run `trainingScript` from the repository folder. This creates `runs/<timestamp>_dampingArm_pm10pct/` with `checkpoints/Agent50.mat` through `Agent500.mat`, `training_stats.mat`, and `training_curve.fig/.png`. The recorded 500-episode run took about 5 hours 20 minutes on the local machine; runtime depends on hardware. Training a new policy may produce different behavior.
+
+For a new 3D recording, open the model in MATLAB and use an isometric, fitted view in Multibody Explorer (`Shift+7`, then `Space`). Set `videoTrial` to 1 or 5 and `videoAgent` to `'baseline'` or `'dampingArm_pm10pct'`, then run `record3DComparison`. Run each agent separately and wait for its MP4 to finish writing. New MP4s go to `runs/multibody_3d_iso_recreated/`. Use `combine3DVideos.py` with the baseline MP4, trained MP4, and desired output path to recreate a side-by-side comparison (Python with NumPy and OpenCV). The original comparison videos above can be viewed without rerunning MATLAB.
+
+## Train from Scratch (MATLAB Online)
 
 1. Go to [MATLAB Online](https://matlab.mathworks.com/) and log in
 2. Upload these files to your workspace:
@@ -10,7 +55,7 @@ Train a Soft Actor-Critic (SAC) agent to swing up and balance the Quanser rotary
    - `rotpen_rl.slx`
    - `QuanserQube.slx`
 3. Run `trainingScript.m`
-4. Training takes approximately **1–2 hours**
+4. Allow several hours for the 500-episode run; the measured local run took about 5 hours 20 minutes.
 
 ## Training Options
 
@@ -22,15 +67,15 @@ All modifiable parameters are at the **top of `trainingScript.m`**:
 - Network architecture and learning rates
 - Parallel training toggle
 
-The script samples a new arm damping value at the start of each training episode. Each run creates `runs/<timestamp>_<experimentName>/` with `checkpoints/Agent50.mat`, `Agent100.mat`, etc., plus `training_stats.mat`, an editable `training_curve.fig`, and `training_curve.png`. Generated run files stay local and are excluded from Git.
+The script samples a new arm damping value at the start of each training episode. Each run creates `runs/<timestamp>_<experimentName>/` with `checkpoints/Agent50.mat`, `Agent100.mat`, etc., plus `training_stats.mat`, an editable `training_curve.fig`, and `training_curve.png`. Full generated runs stay local and are excluded from Git; the selected Lab 6b evidence is copied to `results/`.
 
 ### Evaluate Against the Lab 6a Baseline
 
-Edit the three paths at the top of `evaluateAgents.m`, then run `evaluateAgents` in MATLAB. It compares the saved baseline and trained agents on the same five initial states at arm damping 0.225, 0.25, and 0.275. A trial succeeds if the pendulum enters upright ±15° by 2 seconds and stays there through the end of the 5-second simulation. The evaluation folder contains one angle CSV per trial, `evaluation_results.csv`/`.mat`, and a success-rate `.fig`/`.png`.
+Run `evaluateAgents` in MATLAB as described in the Lab 6b reproduction steps above. To evaluate different saved agents, edit the two agent paths at the top of that script.
 
 To make a side-by-side 2D replay from those angle traces, run `python renderEvaluationVideo.py <evaluation-folder> --damping 0.25 --trial 1` (requires NumPy and OpenCV). This replay shows the measured pendulum angle; it is separate from the Multibody Explorer animation described below.
 
-For actual 3D Multibody Explorer footage, open MATLAB and the model, then press `Shift+7` and `Space` in Multibody Explorer for an isometric view that fits the pendulum. Edit the paths in `record3DComparison.m`. In the MATLAB Command Window, set `videoTrial` to 1 or 5 and `videoAgent` to `'baseline'` or `'dampingArm_pm10pct'`, then run `record3DComparison`. Run one case at a time and wait until its MP4 is playable before starting the next. Use `python combine3DVideos.py <baseline.mp4> <trained.mp4> <comparison.mp4>` to place the two 3D recordings side by side (requires NumPy and OpenCV).
+For actual 3D Multibody Explorer footage, use `record3DComparison.m` as described above. Use `python combine3DVideos.py <baseline.mp4> <trained.mp4> <comparison.mp4>` to place the two recordings side by side (requires NumPy and OpenCV).
 
 ### Visualization
 Set `showSimulationDuringTraining = true` to watch the pendulum during training.  

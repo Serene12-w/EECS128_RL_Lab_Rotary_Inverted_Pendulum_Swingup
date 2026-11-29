@@ -4,12 +4,11 @@ if ~exist('videoTrial', 'var'), videoTrial = 5; end
 if ~exist('videoAgent', 'var'), videoAgent = 'baseline'; end
 repoDir = fileparts(mfilename('fullpath'));
 addpath(repoDir);
-runDir = fullfile(repoDir, 'runs', '20261126_202331_dampingArm_pm10pct');
-baselineFile = fullfile(repoDir, '..', '..', 'lab6a', ...
-    'EECS128_RL_Lab_Rotary_Inverted_Pendulum_Swingup-main', 'Outout', 'experiment_1.mat');
-trainedFile = fullfile(runDir, 'checkpoints', 'Agent500.mat');
-results = readtable(fullfile(runDir, 'evaluation', 'evaluation_results.csv'));
-videoDir = fullfile(runDir, 'evaluation', 'multibody_3d_iso');
+resultsDir = fullfile(repoDir, 'results', 'lab6b_dampingArm_pm10pct');
+baselineFile = fullfile(resultsDir, 'agents', 'baseline_experiment_1.mat');
+trainedFile = fullfile(resultsDir, 'agents', 'Agent500.mat');
+results = readtable(fullfile(resultsDir, 'evaluation', 'evaluation_results.csv'));
+videoDir = fullfile(repoDir, 'runs', 'multibody_3d_iso_recreated');
 if ~isfolder(videoDir), mkdir(videoDir); end
 
 % Match trainingScript.m and evaluateAgents.m exactly.
