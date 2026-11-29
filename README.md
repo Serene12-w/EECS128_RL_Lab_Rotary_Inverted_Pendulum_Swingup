@@ -25,6 +25,19 @@ Both agents were tested with exploration disabled for 5 seconds on the **same fi
 
 The randomized policy did not outperform the baseline under these test conditions. This small test only covers the training damping range; it does not establish performance outside that range or on hardware. Trial 1 shows both agents succeeding, while trial 5 at nominal damping shows the baseline succeeding and the randomized policy reaching sustained upright too late (2.61 seconds).
 
+### Follow-up: Damping Outside the Training Range
+
+We also tested 0.20 and 0.30 N m s/rad (nominal 0.25 ±20%), both outside the randomized policy's training interval. We reused the same five paired initial states, deterministic agents, 5-second simulation, and success definition. `sustainedEntry_s` is the time after which the pendulum stays within upright ±15° through the end.
+
+| Arm damping (N m s/rad) | Baseline success | Randomized success | Baseline mean sustained entry | Randomized mean sustained entry |
+| --- | ---: | ---: | ---: | ---: |
+| 0.20 | 5/5 | 5/5 | 1.03 s | 1.16 s |
+| 0.30 | 5/5 | 5/5 | 1.43 s | 1.35 s |
+
+Both policies succeeded in all ten outside-range cases, so these tests do not show a robustness advantage for either one. The timing difference changes direction across the two damping values, and five starts per value are too few for a broad reliability claim. No hardware test was performed.
+
+[Outside-range evaluation table](results/lab6b_dampingArm_pm10pct/evaluation_out_of_range/evaluation_results.csv) · [MATLAB table](results/lab6b_dampingArm_pm10pct/evaluation_out_of_range/evaluation_results.mat) · [Success-rate PNG](results/lab6b_dampingArm_pm10pct/evaluation_out_of_range/success_rates.png) · [Editable FIG](results/lab6b_dampingArm_pm10pct/evaluation_out_of_range/success_rates.fig). The same folder includes all 20 pendulum-angle traces.
+
 ![Training reward by episode](results/lab6b_dampingArm_pm10pct/training_curve.png)
 
 ![Swing-up success rates](results/lab6b_dampingArm_pm10pct/evaluation/success_rates.png)
@@ -42,6 +55,15 @@ The `results/lab6b_dampingArm_pm10pct/evaluation/` folder also contains one pend
 ### Reproduce
 
 Use MATLAB with Reinforcement Learning Toolbox, Simulink, Simscape, and Simscape Multibody. From the repository folder, run `evaluateAgents` to recompute all 30 simulations from the **included** baseline and trained agents. New CSV, MAT, and FIG/PNG files go to `runs/<timestamp>_evaluation/`; the published evidence is not overwritten. The script fixes the initial-state seed to 0 and uses the parameters and success rule stated above.
+
+To reproduce the 20 outside-range simulations, set the damping values before running the same script:
+
+```matlab
+dampingValues = [0.20 0.30];
+evaluateAgents
+```
+
+To restore the original three-value evaluation in that MATLAB session, run `clear dampingValues` before `evaluateAgents`.
 
 To retrain instead, run `trainingScript` from the repository folder. This creates `runs/<timestamp>_dampingArm_pm10pct/` with `checkpoints/Agent50.mat` through `Agent500.mat`, `training_stats.mat`, and `training_curve.fig/.png`. The recorded 500-episode run took about 5 hours 20 minutes on the local machine; runtime depends on hardware. Training a new policy may produce different behavior.
 

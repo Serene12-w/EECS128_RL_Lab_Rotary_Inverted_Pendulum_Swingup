@@ -1,5 +1,6 @@
 %% Evaluate the Lab 6a baseline and the damping-randomized SAC agent.
 % Published Lab 6b agents are in results/; new evaluation output stays local.
+% Optionally set dampingValues in the Command Window before running.
 repoDir = fileparts(mfilename('fullpath'));
 resultsDir = fullfile(repoDir, 'results', 'lab6b_dampingArm_pm10pct');
 baselineFile = fullfile(resultsDir, 'agents', 'baseline_experiment_1.mat');
@@ -41,7 +42,9 @@ for k = 1:2, agents{k}.UseExplorationPolicy = false; end
 rng(0, 'twister');
 thetaStarts = (2*rand(1,numStarts)-1)*pi/4;
 phiStarts = pi + (2*rand(1,numStarts)-1)*pi/4;
-dampingValues = [0.225 0.25 0.275];
+if ~exist('dampingValues', 'var')
+    dampingValues = [0.225 0.25 0.275];
+end
 tol = 15*pi/180;
 rows = cell(numel(dampingValues)*numStarts*2, 9);
 row = 0;
