@@ -14,7 +14,10 @@ useParallelTraining = false;  % Default: false
 % Set to true to see Simscape animation during training episodes
 % Set to false for faster training (recommended for long training runs)
 showSimulationDuringTraining = false;  % Default: true (disable for faster runs)
-experimentName = "dampingArm_pm10pct"; % Change this label when changing the training design
+if ~exist('experimentName', 'var'), experimentName = "dampingArm_pm10pct"; end
+if ~exist('dampingArmVariation', 'var'), dampingArmVariation = 0.10; end
+if ~exist('motorResistanceVariation', 'var'), motorResistanceVariation = 0; end
+if ~exist('runPostTrainingSimulation', 'var'), runPostTrainingSimulation = true; end
 
 % --- Reward Function Weights (tune these to change agent behavior) ---
 q1 = 1;      % Weight for theta angle error (motor arm position)
@@ -39,7 +42,7 @@ entropyLearnRate = 3e-4;      % Learning rate for entropy coefficient
 %  ENVIRONMENT SETUP (DO NOT MODIFY)
 %  ========================================================================
 % --- Training Parameters ---
-maxEpisodes = 500;           % Total number of training episodes
+if ~exist('maxEpisodes', 'var'), maxEpisodes = 500; end
 episodeDuration = 5;          % Duration of each episode (seconds)
 scoreAveragingWindow = 10;    % Window for averaging episode rewards
 
@@ -55,7 +58,6 @@ Ts = 0.01;               % Sample time (seconds)
 % Physical system parameters
 motorResistance = 0.22;
 dampingArm = 0.25;
-dampingArmVariation = 0.10; % Sample within +/-10% each training episode
 dampingPendulum = 0.0007;
 armCoulomb = 1e-6;
 armBreakaway = armCoulomb;
@@ -76,6 +78,10 @@ load_system("QuanserQube");
 set_param("QuanserQube", "Lock", "off");
 set_param("QuanserQube/Qube servo/Pendulum Physical Model/Revolute Joint", ...
     "DampingCoefficient_conf", "runtime");
+set_param("QuanserQube/Qube servo/DC Motor model/DC Motor", ...
+    "Ra_conf", "runtime");
+set_param("QuanserQube/Qube servo/DC Motor model/Simulink-PS Converter2", ...
+    "FilteringAndDerivatives", "zero");
 set_param("QuanserQube", "Lock", "on");
 open_system(mdl);
 set_param(mdl, 'SimulationMode', 'accelerator');
@@ -88,7 +94,8 @@ obsInfo = rlNumericSpec([7 1]);  % Observation: [sin(theta), cos(theta), dtheta,
 actInfo = rlNumericSpec([1 1], UpperLimit=1, LowerLimit=-1);  % Action: normalized voltage [-1, 1]
 agentBlk = mdl + "/RL Agent";
 env = rlSimulinkEnv(mdl, agentBlk, obsInfo, actInfo);
-env.ResetFcn = @(in)localResetFcn(in, dampingArm, dampingArmVariation);
+env.ResetFcn = @(in)localResetFcn(in, dampingArm, dampingArmVariation, ...
+    motorResistance, motorResistanceVariation);
 
 %% ========================================================================
 %  AGENT CREATION
@@ -136,6 +143,9 @@ if isfolder(runDir)
     error("Run folder already exists: %s", runDir);
 end
 mkdir(runDir);
+save(fullfile(runDir, "training_config.mat"), "experimentName", ...
+    "dampingArm", "dampingArmVariation", "motorResistance", ...
+    "motorResistanceVariation", "maxEpisodes");
 trainOpts = rlTrainingOptions(...
     MaxEpisodes=maxEpisodes, ...
     MaxStepsPerEpisode=maxSteps, ...
@@ -185,12 +195,12 @@ close(f);
 %  ========================================================================
 
 % Enable visualization for final test simulation
-set_param(mdl, 'SimMechanicsOpenEditorOnUpdate', 'on');
-
-% Simulate trained agent
-rng(0, "twister");
-simOpts = rlSimulationOptions(MaxSteps=maxSteps);
-experience = sim(agent, env, simOpts);
+if runPostTrainingSimulation
+    set_param(mdl, 'SimMechanicsOpenEditorOnUpdate', 'on');
+    rng(0, "twister");
+    simOpts = rlSimulationOptions(MaxSteps=maxSteps);
+    experience = sim(agent, env, simOpts);
+end
 
 fprintf('Training complete! View results in Simulation Data Inspector.\n');
 
@@ -201,15 +211,24 @@ rng(previousRngState);
 %  LOCAL FUNCTIONS
 %  ========================================================================
 
-function in = localResetFcn(in, nominalDampingArm, dampingArmVariation)
-% Randomize initial conditions and arm damping for each episode
+function in = localResetFcn(in, nominalDampingArm, dampingArmVariation, ...
+    nominalMotorResistance, motorResistanceVariation)
+% Randomize initial conditions and selected physical parameters each episode.
 theta0 = (2*rand-1)*pi/4;       % Random initial arm angle
 phi0 = pi + (2*rand-1)*pi/4;    % Random initial pendulum angle (around downward)
-dampingArm = nominalDampingArm * (1 + dampingArmVariation * (2*rand-1));
+dampingArm = nominalDampingArm;
+motorResistance = nominalMotorResistance;
+if dampingArmVariation > 0
+    dampingArm = nominalDampingArm * (1 + dampingArmVariation * (2*rand-1));
+end
+if motorResistanceVariation > 0
+    motorResistance = nominalMotorResistance * (1 + motorResistanceVariation * (2*rand-1));
+end
 
 in = setVariable(in, "theta0", theta0);
 in = setVariable(in, "phi0", phi0);
 in = setVariable(in, "dtheta0", 0);
 in = setVariable(in, "dphi0", 0);
 in = setVariable(in, "dampingArm", dampingArm);
+in = setVariable(in, "motorResistance", motorResistance);
 end

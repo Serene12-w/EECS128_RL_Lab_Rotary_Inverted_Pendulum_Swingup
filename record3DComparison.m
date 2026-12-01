@@ -7,6 +7,8 @@ addpath(repoDir);
 resultsDir = fullfile(repoDir, 'results', 'lab6b_dampingArm_pm10pct');
 baselineFile = fullfile(resultsDir, 'agents', 'baseline_experiment_1.mat');
 trainedFile = fullfile(resultsDir, 'agents', 'Agent500.mat');
+motorFile = fullfile(repoDir, 'results', 'lab6b_motorResistance_pm10pct', 'Agent500.mat');
+jointFile = fullfile(repoDir, 'results', 'lab6b_joint_pm10pct', 'Agent500.mat');
 results = readtable(fullfile(resultsDir, 'evaluation', 'evaluation_results.csv'));
 videoDir = fullfile(repoDir, 'runs', 'multibody_3d_iso_recreated');
 if ~isfolder(videoDir), mkdir(videoDir); end
@@ -24,6 +26,9 @@ load_system('QuanserQube');
 set_param('QuanserQube', 'Lock', 'off');
 set_param('QuanserQube/Qube servo/Pendulum Physical Model/Revolute Joint', ...
     'DampingCoefficient_conf', 'runtime');
+set_param('QuanserQube/Qube servo/DC Motor model/DC Motor', 'Ra_conf', 'runtime');
+set_param('QuanserQube/Qube servo/DC Motor model/Simulink-PS Converter2', ...
+    'FilteringAndDerivatives', 'zero');
 set_param('QuanserQube', 'Lock', 'on');
 open_system(mdl);
 set_param(mdl, 'SimulationMode', 'accelerator', 'FastRestart', 'off', ...
@@ -40,13 +45,20 @@ phiStart = results.phi0(pick);
 if strcmp(videoAgent, 'baseline')
     data = load(baselineFile, 'agent');
     agent = data.agent;
-else
-    assert(strcmp(videoAgent, 'dampingArm_pm10pct'), 'Unknown videoAgent.');
+elseif strcmp(videoAgent, 'dampingArm_pm10pct')
     data = load(trainedFile, 'saved_agent');
     agent = data.saved_agent;
+elseif strcmp(videoAgent, 'motor_only')
+    data = load(motorFile, 'saved_agent');
+    agent = data.saved_agent;
+elseif strcmp(videoAgent, 'joint')
+    data = load(jointFile, 'saved_agent');
+    agent = data.saved_agent;
+else
+    error('Unknown videoAgent: %s', videoAgent);
 end
 agent.UseExplorationPolicy = false;
-env.ResetFcn = @(in) resetCase(in, thetaStart, phiStart, 0.25);
+env.ResetFcn = @(in) resetCase(in, thetaStart, phiStart, 0.25, 0.22);
 fprintf('Simulating 3D %s, trial %d...\n', videoAgent, videoTrial);
 sim(agent, env, simOpts);
 videoBase = fullfile(videoDir, sprintf('simulation_3d_%s_d0.250_trial%d', ...
@@ -54,10 +66,11 @@ videoBase = fullfile(videoDir, sprintf('simulation_3d_%s_d0.250_trial%d', ...
 smwritevideo(mdl, videoBase, VideoFormat='mpeg-4', FrameRate=30);
 fprintf('MP4 export queued: %s.mp4\n', videoBase);
 
-function in = resetCase(in, theta, phi, damping)
+function in = resetCase(in, theta, phi, damping, resistance)
 in = setVariable(in, 'theta0', theta);
 in = setVariable(in, 'phi0', phi);
 in = setVariable(in, 'dtheta0', 0);
 in = setVariable(in, 'dphi0', 0);
 in = setVariable(in, 'dampingArm', damping);
+in = setVariable(in, 'motorResistance', resistance);
 end
