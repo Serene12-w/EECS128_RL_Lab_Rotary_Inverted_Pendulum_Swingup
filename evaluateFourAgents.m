@@ -120,13 +120,14 @@ for k = 1:4
     title([names{k} ' success / 15']);
     xticks(1:3); xticklabels(compose('%.3f',motorValues));
     yticks(1:3); yticklabels(compose('%.3f',dampingValues));
-    xlabel('Motor resistance (Ohm)'); ylabel('Arm damping');
+    xlabel('Motor resistance (Ohm)'); ylabel('Arm damping (N m s/rad)');
     nexttile(k+4); imagesc(timeGrid,[0 2.5]); colorbar;
     title([names{k} ' mean entry (s)']);
     xticks(1:3); xticklabels(compose('%.3f',motorValues));
     yticks(1:3); yticklabels(compose('%.3f',dampingValues));
-    xlabel('Motor resistance (Ohm)'); ylabel('Arm damping');
+    xlabel('Motor resistance (Ohm)'); ylabel('Arm damping (N m s/rad)');
 end
+sgtitle('5 s swing-up: 15 matched starts per parameter pair');
 savefig(fig, fullfile(outputDir, 'factorial_summary.fig'));
 exportgraphics(fig, fullfile(outputDir, 'factorial_summary.png'), 'Resolution',200);
 close(fig);

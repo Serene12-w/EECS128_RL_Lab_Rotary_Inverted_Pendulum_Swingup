@@ -12,6 +12,7 @@ def main():
     parser.add_argument("baseline", type=Path)
     parser.add_argument("trained", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--trained-label", default="Lab 6b damping randomized")
     args = parser.parse_args()
     inputs = [cv2.VideoCapture(str(args.baseline)), cv2.VideoCapture(str(args.trained))]
     if not all(cap.isOpened() for cap in inputs):
@@ -23,7 +24,7 @@ def main():
                              fps, (1920, 1080))
     if not writer.isOpened():
         raise RuntimeError(f"Could not create {args.output}")
-    labels = ("Lab 6a baseline", "Lab 6b damping randomized")
+    labels = ("Lab 6a baseline", args.trained_label)
     frames = 0
     try:
         while True:
