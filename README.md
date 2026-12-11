@@ -2,6 +2,19 @@
 
 Train a Soft Actor-Critic (SAC) agent to swing up and balance the Quanser rotary inverted pendulum.
 
+## Lab 6b contributions and comparison
+
+This repository keeps two Lab 6b investigations separate. The existing files at the repository root document **Xinyue Zhang's** arm-damping study. [Leyang Liu's Lab 6b files](lab6b-leyang-liu/README.md) are in their own directory; his trained `policy_DR.mat` was used for the team's final hardware run. The source models and hardware setup are shared, not attributed to either Lab 6b contribution.
+
+| | Xinyue Zhang (repository root) | Leyang Liu (`lab6b-leyang-liu/`) |
+| --- | --- | --- |
+| Question | Does randomizing arm damping improve swing-up robustness? | Does randomizing three physical parameters improve robustness to model mismatch? |
+| Training variation | `dampingArm`: 0.25 ±10% | `motorResistance`: ±30%; `dampingArm` and `dampingPendulum`: ±50% |
+| Evaluation | Paired agents across arm-damping values and initial states | Lab 6a baseline versus domain-randomized agent across eight parameter conditions, ten initial states each |
+| Saved artifact | Trained agent: `results/lab6b_dampingArm_pm10pct/agents/Agent500.mat` | Hardware Policy block data: `lab6b-leyang-liu/policy_DR.mat` |
+
+In Xinyue's aligned 45-condition simulation comparison, the baseline succeeded in 45/45 cases and the randomized policy in 44/45. In Leyang's supplied 80-condition comparison, both policies succeeded at nominal parameters (10/10 each); at half nominal motor resistance the baseline succeeded in 9/10 and his randomized policy in 10/10, while both succeeded in all other tested conditions. These studies used different baseline agents, parameter sets, initial states, and success definitions, so their success counts are **not a head-to-head ranking**. Neither set of simulation results establishes a general hardware advantage. No measured hardware success rate is included here.
+
 ## Lab 6b: Arm Damping Domain Randomization
 
 ### PL1: Objective and Prediction
