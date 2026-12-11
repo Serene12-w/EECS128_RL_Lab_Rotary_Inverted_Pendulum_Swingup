@@ -15,9 +15,10 @@ Leyang Liu (刘乐阳) supplied this Lab 6b implementation and its trained hardw
 - `evaluate_robustness.m` and `computeMetrics.m`: compare the baseline and randomized agents, reporting success, time to upright, termination, reward, and action smoothness.
 - `policy_1.mat`: Lab 6a Run 1 baseline policy used by the supplied comparison.
 - `experiment_1.mat`: Lab 6a Run 1 baseline agent used by the simulation evaluation.
+- `experiment_DR.mat`: Leyang's saved SAC agent after three-parameter domain-randomized training; this is the agent used for the supplied Lab 6b comparison.
 - `policy_DR.mat`: Leyang's saved policy for the hardware Policy block (about 245 KB).
 
-The nine MATLAB source files, the two baseline files, and the randomized hardware policy are included as the necessary Lab 6b comparison/deployment artifacts. The baseline files were copied from the team's Lab 6a report folder. Other generated Lab 6a experiments, figures, and videos are omitted here. This directory uses the repository-root `rotpen_rl.slx`, `QuanserQube.slx`, `rotpen_hardware.slx`, and `setup_hardware.m`. The first two are the original simulation model and plant library; the hardware model and setup are shared Lab 6a assets. Leyang's package contained a saved `rotpen_rl.slx` with run-time parameter settings, but `makePhysicalParamsRuntime.m` applies those settings in memory to the unmodified root model. Do not save the model when MATLAB prompts on close if you want to preserve the original file.
+The nine MATLAB source files, the baseline files, the trained randomized agent, and the randomized hardware policy are included as the necessary Lab 6b comparison/deployment artifacts. The baseline files were copied from the team's Lab 6a report folder; `experiment_DR.mat` and `policy_DR.mat` were copied from Leyang's supplied Lab 6b package. Other generated Lab 6a experiments, figures, and videos are omitted here. This directory uses the repository-root `rotpen_rl.slx`, `QuanserQube.slx`, `rotpen_hardware.slx`, and `setup_hardware.m`. The first two are the original simulation model and plant library; the hardware model and setup are shared Lab 6a assets. Leyang's package contained a saved `rotpen_rl.slx` with run-time parameter settings, but `makePhysicalParamsRuntime.m` applies those settings in memory to the unmodified root model. Do not save the model when MATLAB prompts on close if you want to preserve the original file.
 
 ## Reproduce or deploy
 
@@ -28,7 +29,7 @@ addpath(fullfile(pwd, "lab6b-leyang-liu"))
 trainingScript_DR
 ```
 
-Training produces `experiment_DR.mat` and a new `policy_DR.mat` in the current folder, plus a training curve and simulation video. It takes substantial time. For the original sanity check and evaluation, the included `experiment_1.mat` is the team's Lab 6a Run 1 baseline. Run `checkDomainRandomization`; after training, run `evaluate_robustness`. The included `policy_1.mat` is the matching baseline policy for Policy-block deployment. The saved `policy_DR.mat` is for hardware deployment and does not replace `experiment_DR.mat` for simulation evaluation. Using a different Lab 6a baseline can change the comparison.
+Training produces `experiment_DR.mat` and a new `policy_DR.mat` in the current folder, plus a training curve and simulation video. It takes substantial time. The repository already includes Leyang's supplied `experiment_DR.mat`, so the comparison can be rerun without retraining. For the original sanity check and evaluation, the included `experiment_1.mat` is the team's Lab 6a Run 1 baseline. Run `checkDomainRandomization`; then run `evaluate_robustness`. The included `policy_1.mat` is the matching baseline policy for Policy-block deployment. The saved `policy_DR.mat` is for hardware deployment and does not replace `experiment_DR.mat` for simulation evaluation. Using a different Lab 6a baseline can change the comparison.
 
 On the lab computer, from the repository root:
 
